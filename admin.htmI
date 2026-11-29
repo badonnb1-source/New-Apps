@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Global Cash Rewards</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#0f172a;color:#fff;padding:12px;padding-bottom:60px}
+h1{text-align:center;color:#facc15;font-size:21px}
+.sub{text-align:center;color:#94a3b8;font-size:12px;margin:4px 0 12px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.card{background:#1e293b;padding:13px;border-radius:14px}
+.card b{font-size:20px;display:block}.card span{font-size:11px;color:#94a3b8}
+.section{background:#1e293b;padding:13px;border-radius:14px;margin-top:12px}
+.section h2{font-size:15px;color:#facc15;margin-bottom:9px}
+label{font-size:12px;display:block;margin-top:9px;color:#cbd5e1}
+input,select{width:100%;padding:11px;border-radius:9px;border:0;outline:none;background:#0f172a;color:#fff;margin-top:4px}
+.row{display:flex;gap:6px;margin-top:9px}.row button{flex:1;padding:11px;border:0;border-radius:9px;font-weight:bold;cursor:pointer}
+.bg{background:#22c55e}.br{background:#ef4444;color:#fff}.by{background:#facc15}.bb{background:#3b82f6;color:#fff}
+.tabs{display:flex;gap:6px;margin-top:13px;flex-wrap:wrap}.tabs button{flex:1;padding:10px;border:0;border-radius:9px;background:#334155;color:#fff;font-weight:bold;font-size:12px}.tabs button.active{background:#facc15;color:#000}
+.box{background:#0f172a;padding:11px;border-radius:11px;margin-bottom:8px;border-left:4px solid #facc15}
+.box b{font-size:13px}.box p{font-size:12px;color:#cbd5e1;margin:2px 0}
+#login{max-width:400px;margin:70px auto;background:#1e293b;padding:22px;border-radius:16px;text-align:center}
+.hidden{display:none}
+.noti{background:#fef3c7;color:#000;padding:10px;border-radius:10px;margin-bottom:8px;font-size:13px}
+.live{width:10px;height:10px;background:#22c55e;border-radius:50%;display:inline-block;animation:blink 1s infinite}@keyframes blink{50%{opacity:.2}}
+</style>
+</head>
+<body>
+
+<div id="login">
+<h1>🔐 ADMIN LOGIN</h1><p class="sub">Only Admin Can Login Here</p>
+<input id="email" placeholder="Admin Email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()" style="width:100%;padding:12px;background:#facc15;border:0;border-radius:10px;font-weight:bold;margin-top:10px">LOGIN</button>
+<p id="err" style="color:#ef4444;margin-top:10px;font-size:13px"></p>
+<p style="font-size:11px;color:#94a3b8;margin-top:10px">⚠️ Users cannot open this page. Only Admin Email works.</p>
+</div>
+
+<div id="panel" class="hidden">
+<h1>💰 GLOBAL CASH REWARDS</h1>
+<p class="sub"><span class="live"></span> LIVE ADMIN - Only You Can See This</p>
+
+<div class="top">
+<div class="card"><b id="stUsers" style="color:#22c55e">0</b><span>👥 Total Users</span></div>
+<div class="card"><b id="stBalance" style="color:#facc15">0 $</b><span>💰 Money With Users</span></div>
+<div class="card"><b id="stPaid" style="color:#60a5fa">0 $</b><span>✅ Total Paid</span></div>
+<div class="card"><b id="stPending" style="color:#ef4444">0</b><span>⏳ Pending Withdraw</span></div>
+<div class="card"><b id="stTasks">0</b><span>📝 Total Tasks</span></div>
+<div class="card"><b id="stProfit" style="color:#22c55e">0 $</b><span>🔥 Your Profit</span></div>
+</div>
+
+<div class="section"><h2>🔔 LIVE NOTIFICATIONS</h2><div id="notiBox">Loading...</div><button onclick="loadData()" style="width:100%;padding:10px;background:#334155;color:#fff;border:0;border-radius:9px;margin-top:8px;font-weight:bold">🔄 Refresh</button></div>
+
+<div class="section"><h2>⚙️ APP CONTROL</h2>
+<label>📢 Notice</label><input id="s_notice" placeholder="Today 2x Bonus!">
+<label>💸 Minimum Withdraw ($)</label><input id="s_minWithdraw" type="number" placeholder="10">
+<label>🎁 Refer Bonus ($)</label><input id="s_referBonus" type="number" placeholder="1">
+<label>✅ Task Reward ($)</label><input id="s_taskReward" type="number" placeholder="0.5">
+<label>💰 Signup Bonus ($)</label><input id="s_signupBonus" type="number" placeholder="0">
+<label>App ON / OFF</label><select id="s_appOn"><option value="true">ON</option><option value="false">OFF - Maintenance</option></select>
+<div class="row"><button class="by" onclick="saveSettings()">💾 SAVE SETTINGS</button></div></div>
+
+<div class="section"><h2>📝 ADD NEW TASK</h2>
+<label>Task Title</label><input id="t_title" placeholder="Telegram Channel Join">
+<label>Task Link</label><input id="t_link" placeholder="https://t.me/...">
+<label>Icon</label><input id="t_icon" placeholder="📢">
+<label>Pay To User ($)</label><input id="t_reward" type="number" placeholder="0.5">
+<label>You Will Get ($)</label><input id="t_youGet" type="number" placeholder="1">
+<div class="row"><button class="bg" onclick="addTask()">➕ ADD TASK</button></div></div>
+
+<div class="tabs">
+<button id="tb1" class="active" onclick="showTab('users')">👥 Users + Money</button>
+<button id="tb2" onclick="showTab('withdraw')">💸 Withdraw</button>
+<button id="tb3" onclick="showTab('tasks')">📝 Tasks</button>
+</div>
+<div id="usersTab" style="margin-top:11px"></div>
+<div id="withdrawTab" class="hidden" style="margin-top:11px"></div>
+<div id="tasksTab" class="hidden" style="margin-top:11px"></div>
+<button onclick="logout()" style="width:100%;padding:12px;background:#ef4444;color:#fff;border:0;border-radius:10px;font-weight:bold;margin-top:15px">Logout</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAgGJl-0jc4qED36RjYjLJ_1-UHVpmmEIE",
+  authDomain: "globalcashrewards-de405.firebaseapp.com",
+  projectId: "globalcashrewards-de405",
+  storageBucket: "globalcashrewards-de405.firebasestorage.app",
+  messagingSenderId: "316931015642",
+  appId: "1:316931015642:web:296e8fc5e47b4a8da176e3"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const ADMIN_EMAIL = 'badonnb1@gmail.com';
+
+async function login(){
+  const e=document.getElementById('email').value.trim().toLowerCase();
+  const p=document.getElementById('pass').value;
+  // 🔒 DOUBLE LOCK - Only Admin Email Can Login
+  if(e !== ADMIN_EMAIL){ document.getElementById('err').innerText="⛔ You are not Admin! This page is only for Admin."; return; }
+  try{ await auth.signInWithEmailAndPassword(e,p); }catch(err){ document.getElementById('err').innerText=err.message; }
+}
+async function logout(){ await auth.signOut(); location.reload(); }
+auth.onAuthStateChanged(async(user)=>{
+  if(user && user.email===ADMIN_EMAIL){ document.getElementById('login').classList.add('hidden'); document.getElementById('panel').classList.remove('hidden'); loadSettings(); loadData(); }
+  else if(user){ document.getElementById('err').innerText="⛔ You are not Admin!"; await auth.signOut(); }
+});
+function showTab(t){ ['users','withdraw','tasks'].forEach(x=>document.getElementById(x+'Tab').classList.toggle('hidden',t!==x)); document.getElementById('tb1').classList.toggle('active',t==='users'); document.getElementById('tb2').classList.toggle('active',t==='withdraw'); document.getElementById('tb3').classList.toggle('active',t==='tasks'); }
+async function loadSettings(){ try{ const s=await db.collection("settings").doc("appConfig").get(); if(s.exists){ let d=s.data(); document.getElementById('s_notice').value=d.notice||""; document.getElementById('s_minWithdraw').value=d.minWithdraw||10; document.getElementById('s_referBonus').value=d.referBonus||1; document.getElementById('s_taskReward').value=d.taskReward||0.5; document.getElementById('s_signupBonus').value=d.signupBonus||0; document.getElementById('s_appOn').value=String(d.appOn!==false); } }catch(e){} }
+async function saveSettings(){ await db.collection("settings").doc("appConfig").set({ notice:document.getElementById('s_notice').value, minWithdraw:Number(document.getElementById('s_minWithdraw').value||10), referBonus:Number(document.getElementById('s_referBonus').value||1), taskReward:Number(document.getElementById('s_taskReward').value||0.5), signupBonus:Number(document.getElementById('s_signupBonus').value||0), appOn:document.getElementById('s_appOn').value==="true", updatedAt:new Date() }); alert("✅ Settings Saved!"); }
+async function addTask(){ let title=document.getElementById('t_title').value; let link=document.getElementById('t_link').value; let reward=Number(document.getElementById('t_reward').value||0); let youGet=Number(document.getElementById('t_youGet').value||0); let icon=document.getElementById('t_icon').value||"🎁"; if(!title||!link||!reward) return alert("Fill Title, Link, Reward"); await db.collection("tasks").add({title,link,reward,youGet,profit:youGet-reward,icon,active:true,createdAt:new Date()}); alert("✅ Task Added!"); loadData(); }
+async function deleteTask(id){ if(confirm("Delete?")){ await db.collection("tasks").doc(id).delete(); loadData(); } }
+async function toggleTask(id,val){ await db.collection("tasks").doc(id).update({active:val}); loadData(); }
+async function loadData(){
+  const uSnap=await db.collection("users").get(); let users=[]; let totalBal=0;
+  uSnap.forEach(d=>{let u=d.data();u.id=d.id;users.push(u);totalBal+=Number(u.balance||0);});
+  const wSnap=await db.collection("withdraws").orderBy("date","desc").get().catch(()=>db.collection("withdraws").get()); let withdraws=[]; let pending=0; let paid=0;
+  wSnap.forEach(d=>{let w=d.data();w.id=d.id;withdraws.push(w); if(w.status==='Pending')pending++; if(w.status==='Approved')paid+=Number(w.amount||0);});
+  const tSnap=await db.collection("tasks").get(); let tasks=[]; let profit=0;
+  tSnap.forEach(d=>{let t=d.data();t.id=d.id;tasks.push(t); profit+=Number(t.profit||0);});
+  document.getElementById('stUsers').innerText=users.length;
+  document.getElementById('stBalance').innerText="$"+totalBal.toFixed(2);
+  document.getElementById('stPaid').innerText="$"+paid.toFixed(2);
+  document.getElementById('stPending').innerText=pending;
+  document.getElementById('stTasks').innerText=tasks.length;
+  document.getElementById('stProfit').innerText="$"+profit.toFixed(2);
+  let noti="";
+  withdraws.slice(0,8).forEach(w=>{ if(w.status==='Pending') noti+=`<div class="noti">🔔 <b>${w.email||'User'}</b> requested <b>$${w.amount}</b> Withdraw - <b>Approve Now</b></div>`; else if(w.status==='Approved') noti+=`<div class="noti" style="background:#dcfce7">✅ You paid <b>$${w.amount}</b> to <b>${w.email||'User'}</b></div>`; });
+  users.slice(-5).reverse().forEach(u=>{ noti+=`<div class="noti" style="background:#dbeafe">👤 New User: <b>${u.name||u.email}</b> - Balance: $${(u.balance||0).toFixed(2)}</div>`; });
+  document.getElementById('notiBox').innerHTML=noti||"No Notifications Yet";
+  let html=""; users.forEach(u=>{ html+=`<div class="box"><b>👤 ${u.name||'No Name'} ${u.status==='pending'?'<span style="color:#facc15">[PENDING]</span>':''}</b><p>📧 ${u.email||''} | 🌍 ${u.country||''}</p><p>💰 Balance: <b style="color:#22c55e">$${(u.balance||0).toFixed(2)}</b> | Pending: $${(u.pending||0).toFixed(2)} | Earned: $${(u.earned||0).toFixed(2)}</p><div class="row"><input id="amt-${u.id}" type="number" placeholder="Amount" style="flex:1"><button class="bg" onclick="addBalance('${u.id}',${u.balance||0})">+ Add</button><button class="by" onclick="cutBalance('${u.id}',${u.balance||0})">- Cut</button><button class="br" onclick="setStatus('${u.id}','${u.status==='pending'?'approved':'pending'}')">${u.status==='pending'?'Approve':'Block'}</button></div></div>`; });
+  document.getElementById('usersTab').innerHTML=html||"No Users Yet";
+  let wHtml=""; withdraws.forEach(w=>{ wHtml+=`<div class="box"><b>💸 $${w.amount} - ${w.status}</b><p>👤 ${w.email||''} | 📱 ${w.addr||''} | ${w.date||''}</p>${w.status==='Pending'?`<div class="row"><button class="bg" onclick="approveWithdraw('${w.id}','${w.uid}',${w.amount})">✅ Approve - Send Money</button><button class="br" onclick="rejectWithdraw('${w.id}')">❌ Reject</button></div>`:''}</div>`; });
+  document.getElementById('withdrawTab').innerHTML=wHtml||"No Withdraw";
+  let tHtml=""; tasks.forEach(t=>{ tHtml+=`<div class="box"><b>${t.icon||'🎁'} ${t.title} - $${t.reward}</b><p>🔗 ${t.link}</p><p>Your Profit: <b style="color:#22c55e">$${t.profit||0}</b> | ${t.active?'🟢 ON':'🔴 OFF'}</p><div class="row"><button class="bb" onclick="toggleTask('${t.id}',${t.active?false:true})">${t.active?'OFF':'ON'}</button><button class="br" onclick="deleteTask('${t.id}')">Delete</button></div></div>`; });
+  document.getElementById('tasksTab').innerHTML=tHtml||"No Task Yet";
+}
+async function addBalance(id,old){let amt=Number(document.getElementById('amt-'+id).value);if(!amt)return alert("Enter Amount");await db.collection("users").doc(id).update({balance:old+amt});alert("Added!");loadData();}
+async function cutBalance(id,old){let amt=Number(document.getElementById('amt-'+id).value);if(!amt)return alert("Enter Amount");await db.collection("users").doc(id).update({balance:old-amt});alert("Cut Done!");loadData();}
+async function setStatus(uid,s){await db.collection("users").doc(uid).update({status:s});alert("Updated to "+s);loadData();}
+async function approveWithdraw(wid,uid,amt){ if(!confirm("Approve $"+amt+"? Send money first, then OK"))return; await db.collection("withdraws").doc(wid).update({status:'Approved'}); try{let u=await db.collection("users").doc(uid).get(); let pend=(u.data().pending||0)-amt; await db.collection("users").doc(uid).update({pending:pend>0?pend:0});}catch(e){} alert("Approved!"); loadData(); }
+async function rejectWithdraw(wid){await db.collection("withdraws").doc(wid).update({status:'Rejected'});alert("Rejected!");loadData();}
+</script>
+</body>
+</html>
