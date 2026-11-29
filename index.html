@@ -71,6 +71,10 @@ button.btn-link{background:transparent;color:#1e4fa3;font-size:14px;padding:6px;
 .upload-label{display:inline-block;margin-top:8px;padding:7px 14px;background:#eff6ff;color:#1e4fa3;border:1px solid #bfdbfe;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
 .method-guide{background:#eff6ff;border-left:4px solid #2563eb;padding:10px 12px;border-radius:6px;font-size:12.5px;color:#1e3a8a;margin:6px 0 10px 0;line-height:1.5}
 .cloud-badge{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:10px 12px;border-radius:10px;font-size:12.5px;margin-bottom:14px;line-height:1.5}
+.admin-stat{display:flex;gap:10px;margin-bottom:12px}
+.admin-stat div{flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;text-align:center}
+.admin-stat b{font-size:20px;color:#0f2a5a;display:block}
+.admin-stat span{font-size:12px;color:#64748b}
 </style>
 </head>
 <body>
@@ -80,6 +84,24 @@ button.btn-link{background:transparent;color:#1e4fa3;font-size:14px;padding:6px;
 <div id="newsTicker" class="news-ticker hidden"><span id="newsText">🔴 LIVE • Minimum Withdrawal $10.00 USD • Payout within 24 Hours via Binance, PayPal & Payoneer...</span></div>
 <div id="user-header-info" class="hidden"><p id="user-email-display" style="font-size:13px;opacity:.9;text-align:center;margin-top:10px"></p><div class="balance-card"><span style="font-size:13px;opacity:.9">Available Balance (USD)</span><div class="balance-amount">$<span id="user-balance">0.00</span></div></div></div>
 <div id="notifPanel" class="notif-panel hidden"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0;font-size:15px">🔔 Notifications</h3><button onclick="toggleNotif()" style="width:auto;background:#f1f5f9;color:#334155;padding:4px 10px;margin:0;font-size:12px">Close</button></div><div id="notifList"></div><button onclick="enablePush()" style="background:#059669;font-size:13px;padding:10px">Enable Browser Alerts</button></div>
+</div>
+
+<!-- ============ ADMIN PANEL - HIDDEN, ONLY ?admin=1 ============ -->
+<div id="admin-section" class="section hidden">
+<div class="card"><h3>🔐 Admin Panel - Owner Only</h3><p>Secret Admin Login. Users cannot see this page.</p>
+<input type="email" id="admin-email" placeholder="Admin Email">
+<input type="password" id="admin-pass" placeholder="Admin Password">
+<button onclick="adminLogin()">Login as Admin</button>
+<button class="btn-gray" onclick="closeAdmin()">Back to App</button>
+<div id="admin-err" class="err-box"></div>
+</div>
+<div id="admin-dashboard" class="hidden">
+<div class="admin-stat"><div><b id="stat-users">0</b><span>Total Users</span></div><div><b id="stat-pending">0</b><span>Pending Withdraw</span></div><div><b id="stat-paid">$0</b><span>Total Paid</span></div></div>
+<div class="card"><h3>📢 Live News / Notification</h3><input type="text" id="admin-news-input" placeholder="Write live news..."><button class="btn-green" onclick="adminSendNews()">Send Live News</button><input type="text" id="admin-notif-input" placeholder="Send Notification to All Users..." style="margin-top:10px"><button onclick="adminSendNotif()">Send Notification</button></div>
+<div class="card"><h3>👥 All Users - Balance Control</h3><div id="admin-users"><p>Loading...</p></div><button onclick="loadAdminData()">Refresh</button></div>
+<div class="card"><h3>💳 Withdraw Requests</h3><div id="admin-withdraws"><p>Loading...</p></div><button onclick="loadAdminData()">Refresh</button></div>
+<button class="btn-red" onclick="adminLogout()">Logout Admin</button>
+</div>
 </div>
 
 <div id="auth-section" class="section">
@@ -93,11 +115,8 @@ button.btn-link{background:transparent;color:#1e4fa3;font-size:14px;padding:6px;
 <button id="auth-submit-btn" onclick="handleAuth()">Create Account</button>
 <button id="forgot-btn" class="btn-link hidden" onclick="forgotPassword()">Forgot Password? Reset Here</button>
 <p style="text-align:center;margin-top:14px;font-size:14px"><span id="auth-toggle-text">Already have an account?</span> <a href="javascript:void(0)" onclick="toggleAuthMode();return false;" style="color:#1e4fa3;font-weight:bold">Login</a></p></div>
-
 <div id="forgot-box" class="card hidden"><h3>🔑 Forgot Password</h3><p>Enter your Registered Email. A reset link will be sent to your Email.</p><input type="email" id="forgot-email" placeholder="Enter Your Registered Email"><div id="msg-forgot-email" class="field-msg"></div><button class="btn-green" onclick="sendForgotPassword()">Send Reset Link</button><button class="btn-gray" onclick="closeForgot()">Back to Login</button></div>
-
 <div class="lock-msg">🔒 LOCKED - Login Required<br>Without Registration, Login will NOT work.<br>Without Login, You CANNOT enter inside.</div>
-
 <div class="card"><h3>🏢 About Our Company</h3><span class="company-badge">✔ VERIFIED PLATFORM</span><span class="company-badge">✔ SECURE LOGIN</span><span class="company-badge">✔ CLOUD BACKUP</span><span class="company-badge">✔ 24H SUPPORT</span>
 <p style="margin-top:12px">Global Cash Rewards is an international micro-task network. Businesses publish small tasks, surveys and promotions. Users complete them and earn rewards for their time.</p>
 <div class="profile-row"><span>Company Name</span><b>Global Cash Rewards</b></div>
@@ -108,18 +127,14 @@ button.btn-link{background:transparent;color:#1e4fa3;font-size:14px;padding:6px;
 <div class="profile-row"><span>Working Hours</span><b>9 AM - 11 PM, Everyday</b></div>
 <div class="profile-row"><span>Support Team ID</span><b>576719280</b></div>
 <div class="profile-row"><span>Official Telegram</span><b>@nhearncash</b></div></div>
-
 <div class="card"><h3>📜 Legal & License Information</h3><p>Please fill below with your REAL documents before launching for real users.</p>
 <div class="profile-row"><span>Trade License No.</span><b>[ Add Your Real License ]</b></div>
 <div class="profile-row"><span>Business Registration No.</span><b>[ Add Your Real Number ]</b></div>
 <div class="profile-row"><span>TIN / Tax ID</span><b>[ Add Your Real TIN ]</b></div>
 <div class="profile-row"><span>Privacy Policy</span><b>Available on Request</b></div>
 <div class="profile-row"><span>Terms of Service</span><b>Available on Request</b></div></div>
-
 <div class="card"><h3>🎯 How It Works</h3><p><b>1. Register</b> - Create account with correct Name and Email<br><b>2. Login</b> - Login with same Email and Password<br><b>3. Earn</b> - Complete Tasks and Surveys<br><b>4. Refer</b> - Invite friends, get bonus<br><b>5. Withdraw</b> - Minimum $10.00, check My Account for status</p></div>
-
 <div class="card"><h3>🎧 Support Team</h3><div class="profile-row"><span>Support Team ID</span><b style="color:#1e4fa3">576719280</b></div><p style="margin-top:6px">Any problem? Payment, Login, Task, Withdraw - Message us.</p><button class="btn-telegram" onclick="window.open('https://t.me/nhearncash','_blank')">📱 Telegram Support - @nhearncash</button><button class="btn-gray" onclick="copySupportId()">📋 Copy Support ID (576719280)</button></div>
-
 <div class="card"><h3>❓ FAQ</h3><p><b>Q: Can I Login without Registration?</b><br>A: No. First Register, then Login.</p><br><p><b>Q: Can I enter inside without Login?</b><br>A: No. All pages are Locked until Login.</p><br><p><b>Q: I forgot my Password?</b><br>A: Click Forgot Password, a reset link will be sent to your Email.</p><br><p><b>Q: Minimum Withdraw?</b><br>A: $10.00 USD</p><br><p><b>Q: How many accounts per device?</b><br>A: 1 Device = 1 Account.</p></div>
 </div>
 
@@ -133,7 +148,6 @@ button.btn-link{background:transparent;color:#1e4fa3;font-size:14px;padding:6px;
 <div class="task-item"><div><strong>App Install Task</strong><div style="font-size:12px;color:#059669">Reward: $0.20</div></div><button class="task-btn" onclick="completeTask(0.20,'App Install')">Start</button></div></div>
 <div class="card"><h3>💬 Support</h3><button class="btn-telegram" onclick="window.open('https://t.me/nhearncash','_blank')">📱 Telegram - @nhearncash</button></div>
 <div class="card"><h3>🏢 Company</h3><div class="profile-row"><span>Company</span><b>Global Cash Rewards</b></div><div class="profile-row"><span>Support</span><b>@nhearncash - ID 576719280</b></div><div class="profile-row"><span>Min Withdraw</span><b>$10.00 USD</b></div></div></div>
-
 <div id="view-withdraw" class="hidden"><div class="card"><h3>💳 Withdraw Money - International</h3><p>Minimum Withdraw: <b>$10.00 USD</b>. When you withdraw, the amount will be automatically deducted from your Balance.</p>
 <div class="method-guide">🌍 <b>International:</b> Binance (USDT) / PayPal / Payoneer - Enter Email / Wallet Address<br>🇧🇩 <b>Bangladesh:</b> Bkash / Nagad - Enter Mobile Number</div>
 <select id="withdraw-method" onchange="updateWithdrawGuide()"><option>Binance (USDT)</option><option>PayPal</option><option>Payoneer</option><option>Bkash</option><option>Nagad</option></select>
@@ -142,13 +156,10 @@ button.btn-link{background:transparent;color:#1e4fa3;font-size:14px;padding:6px;
 <input type="number" id="withdraw-amount" placeholder="Amount ($ USD) - Min $10" step="0.1" oninput="checkField(this)"><div id="msg-withdraw-amount" class="field-msg"></div>
 <button class="btn-green" onclick="requestWithdraw()">Send Withdraw Request</button></div>
 <div class="card"><h3>📋 My Withdraw History</h3><div id="withdrawHistory"><p>No withdraw yet.</p></div></div></div>
-
 <div id="view-refer" class="hidden"><div class="card"><h3>👥 Refer & Earn</h3><p>Share your code. When your friend registers, you will get a bonus.</p>
 <input type="text" id="my-ref-code" readonly style="font-weight:bold;text-align:center;background:#eff6ff">
 <button onclick="copyRefCode()">Copy Code</button><p style="text-align:center;margin-top:10px">Your Referrals: <b id="ref-count">0</b> | Refer Bonus: <b>$0.20 / Refer</b></p></div></div>
-
 <div id="view-leaderboard" class="hidden"><div class="card"><h3>🏆 Leaderboard - Top Earners</h3><p>Top 10 users with highest earnings.</p><div id="leaderList"><p>Loading...</p></div></div></div>
-
 <div id="view-account" class="hidden">
 <div class="card"><div class="avatar-box"><img id="avatar-img" class="avatar-img" src="https://ui-avatars.com/api/?name=User&background=1e4fa3&color=fff&size=200" alt="Profile"><br><label class="upload-label" for="avatar-upload">📸 Change Profile Photo</label><input type="file" id="avatar-upload" accept="image/*" class="hidden" onchange="changeAvatar(event)"></div>
 <h3>👤 My Account</h3>
@@ -193,6 +204,79 @@ try{firebase.initializeApp(firebaseConfig);}catch(e){}
 let auth=null,db=null; try{auth=firebase.auth();db=firebase.database();}catch(e){}
 let isRegisterMode=true,currentUser=null,currentBalance=0,userData={},isBusy=false;
 let notifications=[{title:"Welcome",text:"Welcome to Global Cash Rewards! Complete tasks to earn."}];
+// ===== ADMIN - SECRET ONLY =====
+const ADMIN_EMAIL="badonm153@gmail";
+const ADMIN_PASS="Badon517";
+let isAdmin=false;
+function checkAdminUrl(){
+  try{
+    if(window.location.search.includes("admin=1")){
+      document.getElementById('auth-section').classList.add('hidden');
+      document.getElementById('dashboard-section').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('admin-section').classList.remove('hidden');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+  }catch(e){}
+}
+function adminLogin(){
+  var em=(document.getElementById('admin-email').value||"").trim().toLowerCase();
+  var pw=(document.getElementById('admin-pass').value||"").trim();
+  if(em===ADMIN_EMAIL && pw===ADMIN_PASS){
+    isAdmin=true;
+    document.getElementById('admin-dashboard').classList.remove('hidden');
+    document.getElementById('admin-err').style.display='none';
+    loadAdminData();
+  } else {
+    var e=document.getElementById('admin-err');
+    e.style.display='block'; e.innerText='❌ Wrong Admin Email / Password! Only Owner can enter.';
+  }
+}
+function closeAdmin(){
+  document.getElementById('admin-section').classList.add('hidden');
+  document.getElementById('admin-dashboard').classList.add('hidden');
+  document.getElementById('auth-section').classList.remove('hidden');
+  if(currentUser) document.getElementById('dashboard-section').classList.remove('hidden');
+  window.location.search="";
+}
+function adminLogout(){ isAdmin=false; closeAdmin(); location.reload(); }
+async function loadAdminData(){
+  if(!isAdmin || !db) return;
+  try{
+    var s=await db.ref('users').once('value');
+    var h=''; var totalUsers=0;
+    s.forEach(function(c){ totalUsers++; var v=c.val();
+      h+='<div class="pay-item"><b>'+(v.name||'User')+'</b><br>Email: '+(v.email||'-')+'<br>Balance: $'+safeNum(v.balance,0).toFixed(2)+' | Earned: $'+safeNum(v.totalEarned,0).toFixed(2)+' | Withdrawn: $'+safeNum(v.totalWithdrawn,0).toFixed(2)+'<br>Ref: '+(v.referralCode||'-')+' | Refs: '+(v.referrals||0)+'<br><input type="number" id="amt-'+c.key+'" placeholder="Amount e.g. 5" style="padding:8px;margin:6px 0"><button class="btn-green" style="padding:8px" onclick="adminSetBalance(\''+c.key+'\')">Set / Add Balance</button> <button class="btn-red" style="padding:8px" onclick="adminDeleteUser(\''+c.key+'\')">Delete User</button></div>';
+    });
+    document.getElementById('admin-users').innerHTML=h||'No users yet';
+    document.getElementById('stat-users').innerText=totalUsers;
+  }catch(e){ document.getElementById('admin-users').innerHTML='Failed to load - Check Firebase Rules'; }
+  try{
+    var w=await db.ref('withdraws').once('value');
+    var wh=''; var pending=0; var paid=0;
+    w.forEach(function(c){ var v=c.val();
+      if((v.status||'pending')==='pending') pending++;
+      if((v.status||'')==='approved') paid+=safeNum(v.amount,0);
+      wh+='<div class="pay-item"><b>$'+safeNum(v.amount,0).toFixed(2)+' - '+(v.method||'')+'</b> - '+getStatusBadge(v.status)+'<br>'+(v.email||'')+'<br>Acc: '+(v.account||'-')+'<br><button class="btn-green" style="padding:8px" onclick="adminSetWithdraw(\''+c.key+'\',\'approved\')">✅ Approve</button> <button class="btn-red" style="padding:8px" onclick="adminSetWithdraw(\''+c.key+'\',\'rejected\')">❌ Reject</button></div>';
+    });
+    document.getElementById('admin-withdraws').innerHTML=wh||'No withdraw yet';
+    document.getElementById('stat-pending').innerText=pending;
+    document.getElementById('stat-paid').innerText='$'+paid.toFixed(2);
+  }catch(e){}
+}
+async function adminSetBalance(uid){
+  var v=parseFloat(document.getElementById('amt-'+uid).value||"0");
+  if(!v) return alert('Enter amount first');
+  var snap=await db.ref('users/'+uid).once('value'); var cur=snap.val()||{};
+  await db.ref('users/'+uid).update({balance: safeNum(cur.balance,0)+v, totalEarned: safeNum(cur.totalEarned,0)+v});
+  alert('+$'+v+' Added to user!');
+  loadAdminData();
+}
+async function adminDeleteUser(uid){ if(!confirm('Delete this user?')) return; await db.ref('users/'+uid).remove(); alert('User deleted'); loadAdminData(); }
+async function adminSetWithdraw(key,status){ await db.ref('withdraws/'+key).update({status:status}); alert('Withdraw '+status); loadAdminData(); }
+async function adminSendNews(){ var t=document.getElementById('admin-news-input').value.trim(); if(!t) return alert('Write news'); await db.ref('admin_live_news').push(t); alert('Live News Sent!'); }
+async function adminSendNotif(){ var t=document.getElementById('admin-notif-input').value.trim(); if(!t) return alert('Write notification'); await db.ref('admin_notifications').push({title:"Admin Notice", text:t}); alert('Notification Sent to All!'); }
+// ===== END ADMIN =====
 function setMsg(id,t,ty){const m=document.getElementById('msg-'+id);if(!m) return;m.innerText=t;m.className='field-msg show '+ty;}
 function clearMarkOne(id){try{const el=document.getElementById(id);el.classList.remove('input-error','input-ok');const m=document.getElementById('msg-'+id);if(m){m.className='field-msg';m.innerText='';}}catch(e){}}
 function clearAllMarks(){['name-input','email-input','password-input','withdraw-account','withdraw-amount','edit-name','forgot-email'].forEach(clearMarkOne);hideMsg();}
@@ -254,7 +338,7 @@ else if(e.code==="auth/network-request-failed") showErr("Internet problem! Turn 
 else if(e.message) showErr(e.code+" : "+e.message);
 }finally{const btn=document.getElementById('auth-submit-btn');if(btn){btn.disabled=false;btn.innerText=isRegisterMode?"Create Account":"Login";}isBusy=false;}
 }
-if(auth){auth.onAuthStateChanged(user=>{try{if(user){currentUser=user;document.getElementById('auth-section').classList.add('hidden');document.getElementById('dashboard-section').classList.remove('hidden');document.getElementById('user-header-info').classList.remove('hidden');document.getElementById('bottomNav').classList.remove('hidden');document.getElementById('bellBtn').classList.remove('hidden');document.getElementById('newsTicker').classList.remove('hidden');document.getElementById('user-email-display').innerText=user.email;try{const av=localStorage.getItem('gcr_avatar_'+user.uid);if(av) document.getElementById('avatar-img').src=av;}catch(e){} loadLiveNews();loadAdminNotifications();loadPaymentHistory();loadLeaderboard();if(db){db.ref('users/'+user.uid).on('value',snap=>{const d=snap.val();if(!d) return;userData=d;currentBalance=safeNum(d.balance,0);document.getElementById('user-balance').innerText=currentBalance.toFixed(2);document.getElementById('my-ref-code').value=d.referralCode||"";document.getElementById('ref-count').innerText=d.referrals||0;document.getElementById('acc-name').innerText=d.name||"-";document.getElementById('acc-email').innerText=d.email||"-";document.getElementById('acc-device').innerText=(d.deviceId||DEVICE_ID).substring(0,18)+"...";document.getElementById('acc-code').innerText=d.referralCode||"-";document.getElementById('acc-balance').innerText="$"+currentBalance.toFixed(2);document.getElementById('acc-earned').innerText="$"+safeNum(d.totalEarned,0).toFixed(2);document.getElementById('acc-withdrawn').innerText="$"+safeNum(d.totalWithdrawn,0).toFixed(2);document.getElementById('acc-joined').innerText=d.joined||"-";document.getElementById('edit-name').value=d.name||"";});}}else{currentUser=null;userData={};currentBalance=0;document.getElementById('auth-section').classList.remove('hidden');document.getElementById('dashboard-section').classList.add('hidden');document.getElementById('user-header-info').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.getElementById('bellBtn').classList.add('hidden');document.getElementById('newsTicker').classList.add('hidden');document.getElementById('notifPanel').classList.add('hidden');}}catch(e){}});}
+if(auth){auth.onAuthStateChanged(user=>{try{if(user){currentUser=user;document.getElementById('auth-section').classList.add('hidden');document.getElementById('dashboard-section').classList.remove('hidden');document.getElementById('user-header-info').classList.remove('hidden');document.getElementById('bottomNav').classList.remove('hidden');document.getElementById('bellBtn').classList.remove('hidden');document.getElementById('newsTicker').classList.remove('hidden');document.getElementById('user-email-display').innerText=user.email;try{const av=localStorage.getItem('gcr_avatar_'+user.uid);if(av) document.getElementById('avatar-img').src=av;}catch(e){} loadLiveNews();loadAdminNotifications();loadPaymentHistory();loadLeaderboard();if(db){db.ref('users/'+user.uid).on('value',snap=>{const d=snap.val();if(!d) return;userData=d;currentBalance=safeNum(d.balance,0);document.getElementById('user-balance').innerText=currentBalance.toFixed(2);document.getElementById('my-ref-code').value=d.referralCode||"";document.getElementById('ref-count').innerText=d.referrals||0;document.getElementById('acc-name').innerText=d.name||"-";document.getElementById('acc-email').innerText=d.email||"-";document.getElementById('acc-device').innerText=(d.deviceId||DEVICE_ID).substring(0,18)+"...";document.getElementById('acc-code').innerText=d.referralCode||"-";document.getElementById('acc-balance').innerText="$"+currentBalance.toFixed(2);document.getElementById('acc-earned').innerText="$"+safeNum(d.totalEarned,0).toFixed(2);document.getElementById('acc-withdrawn').innerText="$"+safeNum(d.totalWithdrawn,0).toFixed(2);document.getElementById('acc-joined').innerText=d.joined||"-";document.getElementById('edit-name').value=d.name||"";});}}else{currentUser=null;userData={};currentBalance=0;if(window.location.search.includes("admin=1")){checkAdminUrl();}else{document.getElementById('auth-section').classList.remove('hidden');document.getElementById('dashboard-section').classList.add('hidden');document.getElementById('user-header-info').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.getElementById('bellBtn').classList.add('hidden');document.getElementById('newsTicker').classList.add('hidden');document.getElementById('notifPanel').classList.add('hidden');}}catch(e){}});}
 async function completeTask(a,n){try{if(!currentUser){alert("Please Login First!");return;}const amt=safeNum(a,0);await db.ref('users/'+currentUser.uid).update({balance:currentBalance+amt,totalEarned:safeNum(userData.totalEarned,0)+amt});pushNotif("Task Completed","You earned +$"+amt.toFixed(2));alert("Task Done! +$"+amt.toFixed(2));}catch(e){alert("Please try again!");}}
 async function requestWithdraw(){try{if(!currentUser){alert("Please Login First!");return;}clearMarkOne('withdraw-account');clearMarkOne('withdraw-amount');const method=document.getElementById('withdraw-method').value||"Binance (USDT)";const account=(document.getElementById('withdraw-account').value||"").trim();const amount=safeNum(document.getElementById('withdraw-amount').value,0);if(!account){markError('withdraw-account','Account is empty! Enter Wallet / Email / Number');return;}if(account.length<5){markError('withdraw-account','Account is WRONG! Need 5+ characters');return;}if(!amount||amount<10){markError('withdraw-amount','Minimum Withdraw is $10.00');return;}if(amount>currentBalance){markError('withdraw-amount','Insufficient Balance! Your Balance: $'+currentBalance.toFixed(2));return;}await db.ref('withdraws').push({uid:currentUser.uid,email:currentUser.email,amount:amount,method:method,account:account,status:"pending",time:new Date().toISOString()});await db.ref('users/'+currentUser.uid).update({balance:currentBalance-amount,totalWithdrawn:safeNum(userData.totalWithdrawn,0)+amount});markOk('withdraw-amount','Withdraw request sent - Amount auto deducted');pushNotif("Withdraw Request","Your $"+amount+" withdraw is Pending. Balance auto deducted.");alert("Withdraw request sent! $"+amount+" has been auto deducted. Status: PENDING.");loadPaymentHistory();switchTab('account');}catch(e){alert("Please try again! Check Internet / Database Rules.");}}
 function getStatusBadge(s){s=(s||"pending").toLowerCase();if(s==="approved"||s==="paid"||s==="success") return '<span class="badge-approved">✅ Approved / Paid</span>';if(s==="rejected"||s==="failed") return '<span class="badge-rejected">❌ Rejected</span>';return '<span class="badge-pending">⏳ Pending</span>';}
@@ -264,6 +348,7 @@ function copyRefCode(){try{const i=document.getElementById('my-ref-code');i.sele
 async function updateName(){try{const n=(document.getElementById('edit-name').value||"").trim();if(!n){markError('edit-name','Name is empty!');return;}if(!isValidName(n)){markError('edit-name','Name is WRONG!');return;}await db.ref('users/'+currentUser.uid).update({name:n});markOk('edit-name','Name updated!');alert("Name updated!");}catch(e){alert("Please try again!");}}
 async function resetPassword(){try{if(!currentUser) return;await auth.sendPasswordResetEmail(currentUser.email);alert("Password reset email sent!");}catch(e){alert("Failed, try again.");}}
 function logout(){try{auth.signOut();}catch(e){location.reload();}}
+checkAdminUrl();
 </script>
 </body>
 </html>
